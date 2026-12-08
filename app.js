@@ -1,6 +1,7 @@
-import {STEPS,stepsFrom,pitches,gestureName,midiBytes} from './music.mjs?v=3';
-import {createLiveVoice,noteName} from './live-audio.mjs?v=3';
+import {STEPS,stepsFrom,pitches,gestureName,midiBytes} from './music.mjs?v=4';
+import {createLiveVoice,noteName} from './live-audio.mjs?v=4';
 const $=id=>document.getElementById(id);
+const tonic=()=>Number($('root').value);
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),video=$('video'),stage=$('stage');
 let strokes=[],draft=[],source=null,contact=null,mode='melody',loop=false,playing=false;
 let stream=null,model=null,frame=0,session=0,hand=null,pinched=false,lastVideo=-1,lastSeen=0,lastAnalysis=0;
@@ -16,7 +17,7 @@ function unlockAudio(){
 }
 function soundTrace(p){
  if(!p||!liveOn||mode!=='melody'||!source||!liveVoice)return;
- const n=liveVoice.update(p,$('scale').value,$('voice').value);
+ const n=liveVoice.update(p,$('scale').value,$('voice').value,tonic());
  if(n!==null&&n!==lastLiveNote){lastLiveNote=n;$('live-note').textContent='NOTA AO VIVO · '+noteName(n);$('live-note').hidden=false;}
 }
 function silenceLive(){liveVoice?.release();lastLiveNote=null;$('live-note').hidden=true;}
@@ -105,7 +106,7 @@ async function play(){
  function cycle(at){
   if(!playing||token!==playToken)return;
   stepDur=60/Number($('tempo').value)/2;startAt=at;playStep=-1;
-  pitches(strokes,$('scale').value).forEach((n,i)=>{if(n!==null)sound(n,at+i*stepDur,stepDur*.88,$('voice').value);});
+  pitches(strokes,$('scale').value,tonic()).forEach((n,i)=>{if(n!==null)sound(n,at+i*stepDur,stepDur*.88,$('voice').value);});
   timer=setTimeout(()=>loop&&strokes.length?cycle(Math.max(audio.currentTime+.015,at+STEPS*stepDur)):stop(),Math.max(0,(at+STEPS*stepDur-audio.currentTime)*1000));
  }
  function anim(){if(!playing||token!==playToken)return;const s=Math.max(-1,Math.min(STEPS-1,Math.floor((audio.currentTime-startAt)/stepDur)));if(s!==playStep){playStep=s;repaint();}playVisual=requestAnimationFrame(anim);}
@@ -120,7 +121,7 @@ $('demo').onclick=()=>{
 };
 $('midi').onclick=()=>{
  if(!strokes.length){say('Desenhe ou abra a demo antes de baixar o MIDI.');return;}
- const blob=new Blob([midiBytes(pitches(strokes,$('scale').value),Number($('tempo').value))],{type:'audio/midi'});
+ const blob=new Blob([midiBytes(pitches(strokes,$('scale').value,tonic()),Number($('tempo').value))],{type:'audio/midi'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='traco-sonoro.mid';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);say('MIDI exportado. Importe-o na sua DAW.');
 };
 const version='0.10.22-rc.20250304';

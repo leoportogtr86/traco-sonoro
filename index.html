@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f7f3"><meta name="description" content="Desenhe e toque em tempo real com a mão, dedo ou mouse.">
-<title>Traço Sonoro · Desenhe e ouça</title><link rel="stylesheet" href="style.css?v=3">
+<title>Traço Sonoro · Desenhe e ouça</title><link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="shell">
@@ -18,11 +18,17 @@
 </section>
 <details class="advanced"><summary>Ajustes e exportação</summary><div class="advanced-body">
 <div class="control"><label for="tempo">Andamento <output id="bpmout" for="tempo">96 BPM</output></label><input type="range" min="55" max="165" value="96" id="tempo"></div>
-<div class="control"><label for="scale">Escala</label><select id="scale"><option value="pent">Lá menor pentatônica</option><option value="minor">Lá menor natural</option><option value="major">Dó maior</option></select></div>
+<div class="control"><label for="root">Tonalidade (nota base)</label><select id="root"><option value="0">Dó</option><option value="1">Dó♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fá</option><option value="6">Fá♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / Lá♭</option><option value="9" selected>Lá</option><option value="10">Lá♯ / Si♭</option><option value="11">Si</option></select></div>
+<div class="control"><label for="scale">Escala</label><select id="scale">
+<optgroup label="Maiores e menores"><option value="major">Maior (jônio)</option><option value="minor">Menor natural (eólio)</option><option value="harmonic">Menor harmônica</option><option value="melodic">Menor melódica (ascendente)</option></optgroup>
+<optgroup label="Pentatônicas e blues"><option value="pent" selected>Pentatônica menor</option><option value="majorPent">Pentatônica maior</option><option value="minorBlues">Blues menor</option><option value="majorBlues">Blues maior</option></optgroup>
+<optgroup label="Outros modos gregos"><option value="dorian">Dórico</option><option value="phrygian">Frígio</option><option value="lydian">Lídio</option><option value="mixolydian">Mixolídio</option><option value="locrian">Lócrio</option></optgroup>
+<optgroup label="Simétricas"><option value="whole">Tons inteiros</option><option value="chromatic">Cromática</option></optgroup>
+</select></div>
 <div class="control"><label for="voice">Timbre</label><select id="voice"><option value="keys">Teclas suaves</option><option value="pluck">Cordas dedilhadas</option><option value="drive">Guitarra com drive (sintetizada)</option></select></div>
 <div class="advanced-actions"><div class="switch" aria-label="Modo de desenho"><button id="melody" aria-pressed="true">Melodia</button><button id="gesture" aria-pressed="false">Gestos de comando</button></div><button class="secondary" id="midi">Baixar MIDI</button></div>
-<p class="advanced-note">Nos gestos de comando, um círculo alterna a repetição e um zigue-zague troca o timbre. No modo Melodia, o traço vira música.</p>
+<p class="advanced-note">A tonalidade e a escala valem para o som ao vivo, a reprodução e o MIDI. Nos gestos de comando, um círculo alterna a repetição e um zigue-zague troca o timbre. No modo Melodia, o traço vira música.</p>
 </div></details>
 </main><footer>A câmera é opcional. O vídeo fica no seu aparelho.</footer></div>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body></html>

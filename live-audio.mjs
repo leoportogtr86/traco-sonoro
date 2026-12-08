@@ -1,4 +1,4 @@
-import {noteAtY} from './music.mjs?v=3';
+import {noteAtY} from './music.mjs?v=4';
 
 const names=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'];
 export const noteName=n=>names[n%12]+(Math.floor(n/12)-1);
@@ -21,10 +21,10 @@ export function createLiveVoice(audio,destination){
   osc.onended=()=>{osc.disconnect();filter.disconnect();level.disconnect();};
   osc.stop(t+.095);
  }
- function update(point,scale,voice){
+ function update(point,scale,voice,root){
   if(audio.state!=='running')return null;
   const shape=shapes[voice]??shapes.keys;
-  const n=noteAtY(point.y,scale);
+  const n=noteAtY(point.y,scale,root);
   const t=audio.currentTime,cut=shape.cut+limit(point.x)*shape.sweep;
   if(active&&active.wave!==shape.wave)release();
   if(!active){

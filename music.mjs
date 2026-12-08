@@ -1,6 +1,29 @@
 export const STEPS=16;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const scales={pent:[57,60,62,64,67,69,72,74,76,79,81],minor:[57,59,60,62,64,65,67,69,71,72,74,76,77,79,81],major:[60,62,64,65,67,69,71,72,74,76,77,79,81,83,84]};
+const scales=Object.freeze({
+ major:[0,2,4,5,7,9,11],
+ minor:[0,2,3,5,7,8,10],
+ harmonic:[0,2,3,5,7,8,11],
+ melodic:[0,2,3,5,7,9,11],
+ pent:[0,3,5,7,10],
+ majorPent:[0,2,4,7,9],
+ minorBlues:[0,3,5,6,7,10],
+ majorBlues:[0,2,3,4,7,9],
+ dorian:[0,2,3,5,7,9,10],
+ phrygian:[0,1,3,5,7,8,10],
+ lydian:[0,2,4,6,7,9,11],
+ mixolydian:[0,2,4,5,7,9,10],
+ locrian:[0,1,3,5,6,8,10],
+ whole:[0,2,4,6,8,10],
+ chromatic:[0,1,2,3,4,5,6,7,8,9,10,11]
+});
+export function scaleNotes(name,root=name==='major'?0:9){
+ const steps=Object.hasOwn(scales,name)?scales[name]:scales.pent;
+ const tonic=Number.isInteger(root)&&root>=0&&root<=11?root:9;
+ // Keep the two-octave range near middle C (A3 through G♯4 as starting notes).
+ const base=60+tonic-(tonic>=9?12:0);
+ return [...steps.map(n=>base+n),...steps.map(n=>base+12+n),base+24];
+}
 export function stepsFrom(strokes){
  const out=Array(STEPS).fill(null);
  for(const path of strokes) for(let i=0;i<path.length;i++){
@@ -17,12 +40,15 @@ export function stepsFrom(strokes){
  }
  return out;
 }
-export function noteAtY(y,name){
- const notes=scales[name]??scales.pent;
+function quantize(y,notes){
  return notes[Math.round((1-clamp(y))*(notes.length-1))];
 }
-export function pitches(strokes,name){
- return stepsFrom(strokes).map(v=>v===null?null:noteAtY(v,name));
+export function noteAtY(y,name,root){
+ return quantize(y,scaleNotes(name,root));
+}
+export function pitches(strokes,name,root){
+ const notes=scaleNotes(name,root);
+ return stepsFrom(strokes).map(v=>v===null?null:quantize(v,notes));
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function gestureName(path){

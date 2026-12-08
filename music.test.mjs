@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stepsFrom,pitches,gestureName,midiBytes,STEPS} from './music.mjs';
+import {stepsFrom,pitches,noteAtY,scaleNotes,gestureName,midiBytes,STEPS} from './music.mjs';
 const diag=[{x:.025,y:.99},{x:.97,y:.01}];
 test('preenche as 16 subdivisões e converte subida em notas crescentes',()=>{
  const notes=pitches([diag],'pent');
@@ -24,4 +24,24 @@ test('MIDI tem cabecalho, trilha, tempo e terminação válidos',()=>{
  assert.equal(a.readUInt32BE(18),a.length-22);
  assert.equal(a.readUIntBE(26,3),500000);
  assert.deepEqual([...a.subarray(-3)],[255,47,0]);
+});
+
+test('as 15 escalas têm os intervalos esperados em todas as 12 notas base',()=>{
+ const expected={major:'024579b',minor:'023578a',harmonic:'023578b',melodic:'023579b',pent:'0357a',majorPent:'02479',minorBlues:'03567a',majorBlues:'023479',dorian:'023579a',phrygian:'013578a',lydian:'024679b',mixolydian:'024579a',locrian:'013568a',whole:'02468a',chromatic:'0123456789ab'};
+ for(const [scale,packed] of Object.entries(expected)){
+  for(let root=0;root<12;root++){
+   const notes=scaleNotes(scale,root), intervals=[...packed].map(n=>parseInt(n,16));
+   assert.equal(notes[0]%12,root);
+   assert.deepEqual(notes.map(n=>n-notes[0]),[...intervals,...intervals.map(n=>12+n),24]);
+   assert.equal(noteAtY(1,scale,root),notes[0]);
+   assert.equal(noteAtY(0,scale,root),notes.at(-1));
+  }
+ }
+});
+test('Mi blues menor muda a sequência do desenho e a nota registrada no MIDI',()=>{
+ const trace=[[{x:0,y:1}]];
+ const notes=pitches(trace,'minorBlues',4);
+ assert.equal(notes[0],64);
+ assert.equal(pitches(trace,'minorBlues',2)[0],62);
+ assert.deepEqual([...midiBytes(notes,96)].slice(32,36),[0,144,64,86]);
 });

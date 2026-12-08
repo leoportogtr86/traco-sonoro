@@ -28,3 +28,10 @@ test('não abre uma voz antes da liberação de áudio pelo navegador',()=>{
  const {voice,calls}=mock('suspended');
  assert.equal(voice.update({x:0,y:0},'pent','drive'),null);assert.equal(calls.length,0);
 });
+
+test('o sintetizador ao vivo usa a tonalidade selecionada',()=>{
+ const {voice,calls}=mock();
+ assert.equal(voice.update({x:0,y:1},'minorBlues','keys',4),64);
+ assert.equal(voice.update({x:0,y:1},'minorBlues','keys',2),62);
+ assert.equal(calls.find(x=>x[0]==='pitch'&&x[1]==='target')[2],frequency(62));
+});
