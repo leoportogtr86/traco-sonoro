@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101314"><meta name="description" content="Desenhe no ar. Transforme movimentos em melodias no navegador."><title>Traço Sonoro — Estúdio gestual</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="shell">
+<header><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 18h4l4-9 5 15 4-12 4 6h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Traço Sonoro</a><span class="tag"><i></i> ESTÚDIO GESTUAL <span> / 01</span></span></header>
+<main>
+<section class="intro"><div><div class="eyebrow">INSTRUMENTO DE MOVIMENTO</div><h1>Desenhe no ar.<br><em>Ouça o traço.</em></h1><p>Faça uma pinça com os dedos e desenhe. Cada curva vira uma melodia no seu ritmo.</p></div><button id="demo" class="outline">▶ &nbsp; Experimentar uma demo</button></section>
+<div class="studio">
+<section class="panel canvasPanel" aria-label="Área para desenhar">
+<div class="panelhead"><span><i></i> &nbsp; PARTITURA VIVA</span><div class="switch" aria-label="Modo de desenho"><button id="melody" aria-pressed="true">Melodia</button><button id="gesture" aria-pressed="false">Gestos</button></div></div>
+<div class="stage" id="stage"><video id="video" playsinline muted aria-hidden="true"></video><canvas id="canvas" aria-label="Área para desenhar com o dedo ou o mouse"></canvas><div id="tip" aria-hidden="true"><b>Seu traço começa aqui</b><span>Use a câmera, o dedo ou o mouse</span></div><span class="axis high">AGUDO</span><span class="axis low">GRAVE</span></div>
+<div class="axisbar"><span>01 &nbsp; COMPASSO</span><span>TEMPO →</span><span>02 &nbsp; COMPASSO</span></div>
+<div class="transport"><button id="play" class="primary">▶ &nbsp; Tocar</button><button id="loop" class="outline" aria-pressed="false">↻ &nbsp; Loop</button><button id="clear" class="plain">Limpar</button><button class="plain export" id="midi">Baixar MIDI</button></div>
+</section>
+<aside class="panel side" aria-label="Controles do instrumento">
+<div class="panelhead"><span>01 &nbsp; / &nbsp; INSTRUMENTO</span></div>
+<div class="settings"><label for="tempo">ANDAMENTO <output id="bpmout" for="tempo">96 BPM</output></label><input type="range" min="55" max="165" value="96" id="tempo">
+<label for="scale">ESCALA</label><select id="scale"><option value="pent">Lá menor pentatônica</option><option value="minor">Lá menor natural</option><option value="major">Dó maior</option></select>
+<label for="voice">TIMBRE</label><select id="voice"><option value="keys">Teclas suaves</option><option value="pluck">Cordas dedilhadas</option><option value="drive">Guitarra com drive (sintetizada)</option></select></div>
+<div class="camera"><span class="eyebrow">ENTRADA &nbsp; / &nbsp; CÂMERA</span><button id="camera" class="outline">Ativar câmera</button><p id="status" role="status" aria-live="polite">Você também pode desenhar sem câmera.</p></div>
+</aside></div>
+<section class="how" aria-label="Guia rápido"><div><b>01</b><span><strong>Faça uma pinça</strong><small>Una polegar e indicador para começar o traço.</small></span></div><div><b>02</b><span><strong>Desenhe a melodia</strong><small>Na horizontal vai o tempo; na vertical, a altura das notas.</small></span></div><div><b>03</b><span><strong>Experimente formas</strong><small>No modo Gestos, círculo liga/desliga o loop; zigue-zague troca o timbre.</small></span></div></section>
+</main><footer><span>Traço Sonoro / Laboratório de música e movimento</span><span>A imagem da câmera não é enviada.</span></footer></div>
+<script type="module" src="app.js"></script></body></html>
