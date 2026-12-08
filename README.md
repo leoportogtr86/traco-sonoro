@@ -6,9 +6,9 @@ Instrumento web que transforma gestos em música em tempo real. No modo **Som ao
 
 ## Como usar
 
-1. Toque em **Experimentar uma demo**, ou desenhe no quadro com o dedo ou o mouse. Se o navegador não tocar no primeiro traço, toque em **Ativar som ao vivo** para liberar o áudio.
-2. Para usar a câmera, toque em **Ativar câmera**, autorize o vídeo e deixe a mão bem iluminada. Junte polegar e indicador para iniciar o traço e afaste-os para terminar. Você ouve na hora, sem apertar Reproduzir. O rastro fica no quadro; toque em **Tocar** para repetir a versão encaixada no BPM.
-3. Ajuste BPM, escala e timbre. **Loop** repete a sequência. **Baixar MIDI** exporta notas e andamento; o timbre é escolhido na DAW.
+1. Toque em **Ouvir exemplo**, ou desenhe no quadro com o dedo ou o mouse. Se o navegador não tocar no primeiro traço, toque em **Ativar som** para liberar o áudio.
+2. Para usar a câmera, toque em **Usar câmera**, autorize o vídeo e deixe a mão bem iluminada. Junte polegar e indicador para iniciar o traço e afaste-os para terminar. Você ouve na hora, sem apertar Reproduzir. O rastro fica no quadro; toque em **Tocar** para repetir a versão encaixada no BPM.
+3. Ajuste BPM, escala e timbre. **Repetir** mantém a sequência em loop. Abra **Ajustes e exportação** para encontrar os controles de som, os gestos de comando e o botão **Baixar MIDI**, que exporta notas e andamento; o timbre é escolhido na DAW.
 4. No modo **Gestos**, um círculo fechado alterna o loop. Um zigue-zague troca o timbre. Esse modo não altera o desenho da melodia.
 
 A câmera é opcional. O app não pede microfone, não grava nem envia as imagens e não exige conta. Ao ativar a câmera, o navegador baixa o runtime do MediaPipe e o modelo de detecção de mão a partir dos CDNs indicados no código. A detecção roda no aparelho. Em produção, câmera requer HTTPS e permissão; use Safari ou Chrome diretamente se seu navegador embutido não oferecer acesso à câmera.

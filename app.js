@@ -1,5 +1,5 @@
-import {STEPS,stepsFrom,pitches,gestureName,midiBytes} from './music.mjs?v=2';
-import {createLiveVoice,noteName} from './live-audio.mjs?v=2';
+import {STEPS,stepsFrom,pitches,gestureName,midiBytes} from './music.mjs?v=3';
+import {createLiveVoice,noteName} from './live-audio.mjs?v=3';
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),video=$('video'),stage=$('stage');
 let strokes=[],draft=[],source=null,contact=null,mode='melody',loop=false,playing=false;
@@ -12,7 +12,7 @@ function unlockAudio(){
   audio=new Audio({latencyHint:'interactive'});master=audio.createGain();master.gain.value=.65;master.connect(audio.destination);liveVoice=createLiveVoice(audio,master);
  }
  const ready=audio.state==='running'?Promise.resolve():audio.resume();
- return ready.then(()=>{$('live-label').textContent='Som ao vivo';});
+ return ready.then(()=>{$('live-label').textContent=liveOn?'Som ligado':'Som desligado';$('live').dataset.ready='true';});
 }
 function soundTrace(p){
  if(!p||!liveOn||mode!=='melody'||!source||!liveVoice)return;
@@ -45,16 +45,16 @@ function repaint(){
  if(!w||!h)return;
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
- for(let i=0;i<=STEPS;i++){ctx.strokeStyle=i%8===0?'#8cc3a467':i%2===0?'#90b8a03e':'#95bfa225';ctx.beginPath();ctx.moveTo(i*w/STEPS,0);ctx.lineTo(i*w/STEPS,h);ctx.stroke();}
- for(let j=1;j<10;j++){ctx.strokeStyle='#a7d0ba26';ctx.beginPath();ctx.moveTo(0,j*h/10);ctx.lineTo(w,j*h/10);ctx.stroke();}
- if(playStep>=0){ctx.fillStyle='#aef3cd26';ctx.fillRect(playStep*w/STEPS,0,w/STEPS,h);ctx.fillStyle='#d8ffe6';ctx.fillRect(playStep*w/STEPS,0,2,h);}
+ for(let i=0;i<=STEPS;i++){ctx.strokeStyle=i%8===0?'#8295c568':i%2===0?'#a1adc43e':'#a9b5cc34';ctx.beginPath();ctx.moveTo(i*w/STEPS,0);ctx.lineTo(i*w/STEPS,h);ctx.stroke();}
+ for(let j=1;j<10;j++){ctx.strokeStyle='#99a8c335';ctx.beginPath();ctx.moveTo(0,j*h/10);ctx.lineTo(w,j*h/10);ctx.stroke();}
+ if(playStep>=0){ctx.fillStyle='#5d82eb1e';ctx.fillRect(playStep*w/STEPS,0,w/STEPS,h);ctx.fillStyle='#2449b8';ctx.fillRect(playStep*w/STEPS,0,2,h);}
  const data=stepsFrom(strokes);
- data.forEach((y,i)=>{if(y===null)return;ctx.fillStyle=i===playStep?'#ffffff':'#73bc95';ctx.fillRect((i+.14)*w/STEPS,Math.max(4,Math.min(h-4,y*h))-2,.72*w/STEPS,4);});
+ data.forEach((y,i)=>{if(y===null)return;ctx.fillStyle=i===playStep?'#193b9f':'#728cce';ctx.fillRect((i+.14)*w/STEPS,Math.max(4,Math.min(h-4,y*h))-2,.72*w/STEPS,4);});
  function trace(path,color){
-  if(!path.length)return;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=7;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h));ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(path.at(-1).x*w,path.at(-1).y*h,2.8,0,2*Math.PI);ctx.fill();ctx.shadowBlur=0;
+  if(!path.length)return;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=2;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h));ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(path.at(-1).x*w,path.at(-1).y*h,2.8,0,2*Math.PI);ctx.fill();ctx.shadowBlur=0;
  }
- strokes.forEach(s=>trace(s,'#bdfbd4'));trace(draft,mode==='melody'?'#ffffff':'#ffd893');
- if(hand){ctx.strokeStyle=pinched?'#bdfbd4':'#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hand.x*w,hand.y*h,pinched?8:5,0,Math.PI*2);ctx.stroke();}
+ strokes.forEach(s=>trace(s,'#3158c5'));trace(draft,mode==='melody'?'#193b9f':'#7b4924');
+ if(hand){ctx.strokeStyle=pinched?'#193b9f':'#33415e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hand.x*w,hand.y*h,pinched?8:5,0,Math.PI*2);ctx.stroke();}
  $('tip').hidden=Boolean(strokes.length||draft.length||stream);
 }
 new ResizeObserver(repaint).observe(stage);
@@ -66,8 +66,11 @@ canvas.addEventListener('pointerdown',e=>{if(e.button!==0||!begin(pos(e),'pointe
 canvas.addEventListener('pointermove',e=>{if(source==='pointer'&&e.pointerId===contact)extend(pos(e));});
 canvas.addEventListener('pointerup',e=>{if(source==='pointer'&&e.pointerId===contact){extend(pos(e));if(liveOn&&mode==='melody'&&audio?.state!=='running'){try{unlockAudio().catch(()=>{});}catch{}}end();}});
 for(const evt of ['pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(source==='pointer'&&e.pointerId===contact)end(true);});
+function drawGuide(){
+ $('draw-guide').textContent=mode==='gesture'?'Faça um círculo para repetir ou um zigue-zague para trocar o timbre.':stage.classList.contains('live')?'Junte polegar e indicador para tocar. Solte para parar.':'Com câmera, faça uma pinça. Sem câmera, arraste no quadro.';
+}
 function modeTo(v){
- end(true);mode=v;$('melody').setAttribute('aria-pressed',v==='melody');$('gesture').setAttribute('aria-pressed',v==='gesture');
+ end(true);mode=v;$('melody').setAttribute('aria-pressed',v==='melody');$('gesture').setAttribute('aria-pressed',v==='gesture');drawGuide();
  say(v==='melody'?'Desenhe para compor.':'Desenhe um círculo ou um zigue-zague. Sua melodia fica intacta.');
 }
 $('melody').onclick=()=>modeTo('melody');$('gesture').onclick=()=>modeTo('gesture');
@@ -75,12 +78,12 @@ function setLoop(value){loop=value;$('loop').setAttribute('aria-pressed',String(
 $('loop').onclick=()=>setLoop(!loop);
 $('live').onclick=()=>{
  liveOn=!(liveOn&&audio?.state==='running');$('live').setAttribute('aria-pressed',String(liveOn));
- if(!liveOn){silenceLive();say('Som ao vivo desligado. Você ainda pode desenhar e tocar a sequência.');return;}
+ if(!liveOn){$('live-label').textContent='Som desligado';silenceLive();say('Você ainda pode desenhar em silêncio e tocar a sequência depois.');return;}
  try {unlockAudio().then(()=>{if(liveOn){say('Som ao vivo ligado. Desenhe para ouvir as notas enquanto se move.');soundTrace(draft.at(-1));}}).catch(()=>say('Não consegui liberar o áudio. Tente tocar na tela de novo.'));}catch{say('Este navegador não oferece Web Audio.');}
 };
 $('tempo').oninput=e=>{$('bpmout').value=e.target.value+' BPM';};
 function stop(){
- playToken++;playing=false;clearTimeout(timer);cancelAnimationFrame(playVisual);playStep=-1;nodes.forEach(n=>{try{n.stop();}catch{}});nodes.clear();$('play').textContent='▶  Tocar';repaint();
+ playToken++;playing=false;clearTimeout(timer);cancelAnimationFrame(playVisual);playStep=-1;nodes.forEach(n=>{try{n.stop();}catch{}});nodes.clear();$('play').textContent='▶︎ Tocar';$('play').setAttribute('aria-label','Tocar sequência');repaint();
 }
 function sound(midi,t,dur,voice){
  const f=440*2**((midi-69)/12),osc=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();
@@ -98,7 +101,7 @@ async function play(){
   await unlockAudio();
  }catch{say('Não consegui iniciar o som neste navegador.');return;}
  if(token!==playToken)return;
- playing=true;$('play').textContent='■  Parar';
+ playing=true;$('play').textContent='■ Parar';$('play').setAttribute('aria-label','Parar sequência');
  function cycle(at){
   if(!playing||token!==playToken)return;
   stepDur=60/Number($('tempo').value)/2;startAt=at;playStep=-1;
@@ -127,7 +130,7 @@ function stopCamera(){
  session++;cancelAnimationFrame(frame);if(source==='hand')end(true);
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;stage.classList.remove('live');
  hand=null;pinched=false;lastVideo=-1;lastAnalysis=0;lastSeen=0;
- $('camera').textContent='Ativar câmera';$('camera').disabled=false;repaint();
+ $('camera').textContent='Usar câmera';drawGuide();$('camera').disabled=false;repaint();
 }
 function drawCamera(ts){
  if(!stream||!model)return;
@@ -169,7 +172,7 @@ $('camera').onclick=async()=>{
    model=await HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:modelUrl,delegate:'CPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.5});
   }
   if(attempt!==session)return;
-  stage.classList.add('live');$('camera').textContent='Desligar câmera';$('camera').disabled=false;
+  stage.classList.add('live');$('camera').textContent='Desligar câmera';$('camera').disabled=false;drawGuide();
   say('Câmera ativa. Faça uma pinça para tocar e solte para silenciar.');frame=requestAnimationFrame(drawCamera);
  }catch(e){
   if(attempt!==session)return;stopCamera();

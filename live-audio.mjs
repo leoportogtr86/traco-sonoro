@@ -1,4 +1,4 @@
-import {noteAtY} from './music.mjs?v=2';
+import {noteAtY} from './music.mjs?v=3';
 
 const names=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'];
 export const noteName=n=>names[n%12]+(Math.floor(n/12)-1);
