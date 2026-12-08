@@ -2,12 +2,12 @@
 
 [**Abrir no GitHub Pages**](https://leoportogtr86.github.io/traco-sonoro/)
 
-Instrumento web experimental que transforma desenhos feitos no ar em melodias de dois compassos. A posição horizontal escolhe o momento da nota; a vertical, sua altura. É uma interpretação musical do desenho, não um gerador de músicas completas.
+Instrumento web que transforma gestos em música em tempo real. No modo **Som ao vivo**, você ouve enquanto move a mão: suba para notas mais agudas e vá para a direita para abrir um pouco o brilho do som. A nota para ao soltar. O desenho também fica gravado como uma sequência de dois compassos. Na sequência, a posição horizontal define o tempo da nota e a vertical define sua altura.
 
 ## Como usar
 
-1. Toque em **Experimentar uma demo**, ou desenhe no quadro com o dedo ou o mouse.
-2. Para usar a câmera, toque em **Ativar câmera**, autorize o vídeo e deixe a mão bem iluminada. Junte polegar e indicador para iniciar o traço e afaste-os para terminar. O rastro aparece no quadro; toque em **Tocar** para escutar.
+1. Toque em **Experimentar uma demo**, ou desenhe no quadro com o dedo ou o mouse. Se o navegador não tocar no primeiro traço, toque em **Ativar som ao vivo** para liberar o áudio.
+2. Para usar a câmera, toque em **Ativar câmera**, autorize o vídeo e deixe a mão bem iluminada. Junte polegar e indicador para iniciar o traço e afaste-os para terminar. Você ouve na hora, sem apertar Reproduzir. O rastro fica no quadro; toque em **Tocar** para repetir a versão encaixada no BPM.
 3. Ajuste BPM, escala e timbre. **Loop** repete a sequência. **Baixar MIDI** exporta notas e andamento; o timbre é escolhido na DAW.
 4. No modo **Gestos**, um círculo fechado alterna o loop. Um zigue-zague troca o timbre. Esse modo não altera o desenho da melodia.
 
@@ -25,6 +25,7 @@ Abra `http://localhost:8000`. Não é necessário instalar pacotes npm nem fazer
 - `index.html` e `style.css`: interface responsiva, em português.
 - `app.js`: Canvas, MediaPipe Hand Landmarker, áudio e interação.
 - `music.mjs`: funções puras de quantização, gestos e exportação MIDI.
+- `live-audio.mjs`: sintetizador ao vivo com ataque e soltura suavizados.
 - `music.test.mjs`: testes com o runner nativo do Node.js.
 
 A publicação é feita no GitHub Pages a partir da raiz da branch `main`.

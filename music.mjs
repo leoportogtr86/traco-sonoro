@@ -17,9 +17,12 @@ export function stepsFrom(strokes){
  }
  return out;
 }
-export function pitches(strokes,name){
+export function noteAtY(y,name){
  const notes=scales[name]??scales.pent;
- return stepsFrom(strokes).map(v=>v===null?null:notes[Math.round((1-v)*(notes.length-1))]);
+ return notes[Math.round((1-clamp(y))*(notes.length-1))];
+}
+export function pitches(strokes,name){
+ return stepsFrom(strokes).map(v=>v===null?null:noteAtY(v,name));
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function gestureName(path){

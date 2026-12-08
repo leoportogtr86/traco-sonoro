@@ -1,19 +1,36 @@
-import {STEPS,stepsFrom,pitches,gestureName,midiBytes} from './music.mjs';
+import {STEPS,stepsFrom,pitches,gestureName,midiBytes} from './music.mjs?v=2';
+import {createLiveVoice,noteName} from './live-audio.mjs?v=2';
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),video=$('video'),stage=$('stage');
 let strokes=[],draft=[],source=null,contact=null,mode='melody',loop=false,playing=false;
 let stream=null,model=null,frame=0,session=0,hand=null,pinched=false,lastVideo=-1,lastSeen=0,lastAnalysis=0;
+let liveOn=true,liveVoice=null,lastLiveNote=null,currentGesture=0;
 let audio=null,master=null,nodes=new Set(),timer=null,startAt=0,stepDur=0,playStep=-1,playVisual=0,playToken=0;
 const say=s=>{$('status').textContent=s;};
-function begin(p,src,id){if(source)return false;source=src;contact=id;draft=[p];repaint();return true;}
+function unlockAudio(){
+ if(!audio){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Web Audio indisponível');
+  audio=new Audio({latencyHint:'interactive'});master=audio.createGain();master.gain.value=.65;master.connect(audio.destination);liveVoice=createLiveVoice(audio,master);
+ }
+ const ready=audio.state==='running'?Promise.resolve():audio.resume();
+ return ready.then(()=>{$('live-label').textContent='Som ao vivo';});
+}
+function soundTrace(p){
+ if(!p||!liveOn||mode!=='melody'||!source||!liveVoice)return;
+ const n=liveVoice.update(p,$('scale').value,$('voice').value);
+ if(n!==null&&n!==lastLiveNote){lastLiveNote=n;$('live-note').textContent='NOTA AO VIVO · '+noteName(n);$('live-note').hidden=false;}
+}
+function silenceLive(){liveVoice?.release();lastLiveNote=null;$('live-note').hidden=true;}
+function begin(p,src,id){if(source)return false;source=src;contact=id;draft=[p];currentGesture++;
+ soundTrace(p);repaint();return true;
+}
 function extend(p){const last=draft.at(-1);if(!last||Math.hypot(p.x-last.x,p.y-last.y)>.004){
- if(draft.length>=1000)draft=draft.filter((_,i)=>i%2===0);draft.push(p);repaint();
+ if(draft.length>=1000)draft=draft.filter((_,i)=>i%2===0);draft.push(p);soundTrace(p);repaint();
 }}
 function end(cancel=false){
  if(!source)return;
- const path=draft;draft=[];source=null;contact=null;
+ const path=draft;silenceLive();draft=[];source=null;contact=null;
  if(!cancel&&path.length){
-  if(mode==='melody'){strokes.push(path);if(strokes.length>100)strokes.shift();say('Traço gravado. Toque para ouvir a melodia.');}
+  if(mode==='melody'){strokes.push(path);if(strokes.length>100)strokes.shift();say('Traço gravado. Use Tocar para repetir no ritmo do BPM.');}
   else {
     const g=gestureName(path);
     if(g==='circle'){setLoop(!loop);say(loop?'Círculo reconhecido. Loop ligado.':'Círculo reconhecido. Loop desligado.');}
@@ -42,9 +59,12 @@ function repaint(){
 }
 new ResizeObserver(repaint).observe(stage);
 function pos(e){const r=canvas.getBoundingClientRect();return {x:Math.max(.002,Math.min(.998,(e.clientX-r.left)/r.width)),y:Math.max(.015,Math.min(.985,(e.clientY-r.top)/r.height))};}
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0||!begin(pos(e),'pointer',e.pointerId))return;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0||!begin(pos(e),'pointer',e.pointerId))return;canvas.setPointerCapture(e.pointerId);if(liveOn&&mode==='melody'){
+ const active=currentGesture;
+ try { unlockAudio().then(()=>{if(source==='pointer'&&active===currentGesture)soundTrace(draft.at(-1));}).catch(()=>say('Toque em Som ao vivo para ativar o áudio.')); } catch {say('Este navegador não oferece Web Audio.');}
+}});
 canvas.addEventListener('pointermove',e=>{if(source==='pointer'&&e.pointerId===contact)extend(pos(e));});
-canvas.addEventListener('pointerup',e=>{if(source==='pointer'&&e.pointerId===contact){extend(pos(e));end();}});
+canvas.addEventListener('pointerup',e=>{if(source==='pointer'&&e.pointerId===contact){extend(pos(e));if(liveOn&&mode==='melody'&&audio?.state!=='running'){try{unlockAudio().catch(()=>{});}catch{}}end();}});
 for(const evt of ['pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(source==='pointer'&&e.pointerId===contact)end(true);});
 function modeTo(v){
  end(true);mode=v;$('melody').setAttribute('aria-pressed',v==='melody');$('gesture').setAttribute('aria-pressed',v==='gesture');
@@ -53,6 +73,11 @@ function modeTo(v){
 $('melody').onclick=()=>modeTo('melody');$('gesture').onclick=()=>modeTo('gesture');
 function setLoop(value){loop=value;$('loop').setAttribute('aria-pressed',String(loop));}
 $('loop').onclick=()=>setLoop(!loop);
+$('live').onclick=()=>{
+ liveOn=!(liveOn&&audio?.state==='running');$('live').setAttribute('aria-pressed',String(liveOn));
+ if(!liveOn){silenceLive();say('Som ao vivo desligado. Você ainda pode desenhar e tocar a sequência.');return;}
+ try {unlockAudio().then(()=>{if(liveOn){say('Som ao vivo ligado. Desenhe para ouvir as notas enquanto se move.');soundTrace(draft.at(-1));}}).catch(()=>say('Não consegui liberar o áudio. Tente tocar na tela de novo.'));}catch{say('Este navegador não oferece Web Audio.');}
+};
 $('tempo').oninput=e=>{$('bpmout').value=e.target.value+' BPM';};
 function stop(){
  playToken++;playing=false;clearTimeout(timer);cancelAnimationFrame(playVisual);playStep=-1;nodes.forEach(n=>{try{n.stop();}catch{}});nodes.clear();$('play').textContent='▶  Tocar';repaint();
@@ -70,8 +95,7 @@ async function play(){
  let token=++playToken;
  if(!strokes.length){say('Desenhe um traço ou abra a demo primeiro.');return;}
  try{
-  if(!audio){const Audio=window.AudioContext||window.webkitAudioContext;audio=new Audio();master=audio.createGain();master.gain.value=.65;master.connect(audio.destination);}
-  await audio.resume();
+  await unlockAudio();
  }catch{say('Não consegui iniciar o som neste navegador.');return;}
  if(token!==playToken)return;
  playing=true;$('play').textContent='■  Parar';
@@ -130,6 +154,8 @@ function drawCamera(ts){
 $('camera').onclick=async()=>{
  if(stream){stopCamera();say('Câmera desligada. Você pode desenhar com toque ou mouse.');return;}
  if(!navigator.mediaDevices?.getUserMedia){say('A câmera precisa de HTTPS ou localhost. Use toque ou mouse por enquanto.');return;}
+ // Unlock Web Audio on the same user click, before the browser permission awaits.
+ if(liveOn){try{unlockAudio().catch(()=>{});}catch{}}
  const attempt=++session;$('camera').disabled=true;say('Aguardando permissão da câmera…');
  try{
   const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
@@ -144,11 +170,12 @@ $('camera').onclick=async()=>{
   }
   if(attempt!==session)return;
   stage.classList.add('live');$('camera').textContent='Desligar câmera';$('camera').disabled=false;
-  say('Câmera ativa. Mostre a mão e faça uma pinça para desenhar.');frame=requestAnimationFrame(drawCamera);
+  say('Câmera ativa. Faça uma pinça para tocar e solte para silenciar.');frame=requestAnimationFrame(drawCamera);
  }catch(e){
   if(attempt!==session)return;stopCamera();
   say(e.name==='NotAllowedError'?'Sem permissão para a câmera. Libere-a no navegador ou desenhe com toque/mouse.':e.name==='NotFoundError'?'Nenhuma câmera encontrada. Use toque ou mouse.':'Não consegui iniciar a câmera ou carregar o modelo. Verifique a conexão ou use toque/mouse.');
  }
 };
-window.addEventListener('pagehide',()=>{stopCamera();stop();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&source)end();});
+window.addEventListener('pagehide',()=>{silenceLive();stopCamera();stop();});
 repaint();
