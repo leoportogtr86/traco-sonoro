@@ -22,10 +22,19 @@ npm test
 
 Abra `http://localhost:8000`. Não é necessário instalar pacotes npm nem fazer build.
 
-- `index.html` e `style.css`: interface responsiva, em português.
-- `app.js`: Canvas, MediaPipe Hand Landmarker, áudio e interação.
-- `music.mjs`: funções puras de quantização, gestos e exportação MIDI.
-- `live-audio.mjs`: sintetizador ao vivo com ataque e soltura suavizados.
-- `music.test.mjs`: testes com o runner nativo do Node.js.
+## Por onde começar a ler
+
+Abra [`src/app.mjs`](src/app.mjs) primeiro. Ele conecta as entradas à edição, ao áudio e à tela, sem implementar a câmera, a síntese ou a exportação.
+
+| Quero entender | Arquivo |
+| --- | --- |
+| Como toque, mouse e câmera viram traços | [`pointer-input.mjs`](src/pointer-input.mjs), [`camera.mjs`](src/camera.mjs) e [`editor.mjs`](src/editor.mjs) |
+| Como o app detecta uma pinça ou reconhece comandos | [`hand-pose.mjs`](src/hand-pose.mjs) (pinça), [`gestures.mjs`](src/gestures.mjs) (círculo e zigue-zague) |
+| Como o desenho vira notas de uma escala | [`music.mjs`](src/music.mjs) |
+| Como os sons são gerados e repetidos | [`audio-engine.mjs`](src/audio-engine.mjs), [`live-audio.mjs`](src/live-audio.mjs) e [`player.mjs`](src/player.mjs) |
+| Como a tela é atualizada | [`ui.mjs`](src/ui.mjs) (controles) e [`canvas-renderer.mjs`](src/canvas-renderer.mjs) (quadro) |
+| Como o MIDI é montado e baixado | [`midi.mjs`](src/midi.mjs) e [`midi-download.mjs`](src/midi-download.mjs) |
+
+O fluxo principal é: **toque, mouse ou pinça → pontos no editor → notas da escala → som ao vivo, reprodução ou MIDI**. Os cálculos de escala, gestos e MIDI não dependem da página e podem ser testados no Node.js. Os testes ficam em [`tests/`](tests/).
 
 A publicação é feita no GitHub Pages a partir da raiz da branch `main`.
