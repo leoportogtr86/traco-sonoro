@@ -1,4 +1,4 @@
-import { STEPS, pitches } from './music.mjs';
+import { STEPS, hasNotes } from './music.mjs?v=2';
 
 export function createPlayer({ audio, readSequence, onPlaying, onStep, onError }) {
   let playing = false;
@@ -22,11 +22,11 @@ export function createPlayer({ audio, readSequence, onPlaying, onStep, onError }
 
   function scheduleCycle(start, token) {
     if (!playing || token !== request) return;
-    const { strokes, bpm, scale, root, voice } = readSequence();
+    const { notes, bpm, voice } = readSequence();
     stepDuration = 60 / bpm / 2;
     cycleStart = start;
     playStep = -1;
-    pitches(strokes, scale, root).forEach((note, index) => {
+    notes.forEach((note, index) => {
       if (note !== null) {
         audio.scheduleNote(note, start + index * stepDuration, stepDuration * 0.88, voice);
       }
@@ -36,7 +36,7 @@ export function createPlayer({ audio, readSequence, onPlaying, onStep, onError }
       () => {
         if (!playing || token !== request) return;
         const next = readSequence();
-        if (next.loop && next.strokes.length)
+        if (next.loop && hasNotes(next.notes))
           scheduleCycle(Math.max(audio.time + 0.015, end), token);
         else stop();
       },
@@ -59,7 +59,7 @@ export function createPlayer({ audio, readSequence, onPlaying, onStep, onError }
 
   async function play() {
     const token = ++request;
-    if (!readSequence().strokes.length) {
+    if (!hasNotes(readSequence().notes)) {
       onError('empty');
       return;
     }

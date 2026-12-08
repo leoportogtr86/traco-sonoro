@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stepsFrom, pitches, noteAtY, scaleNotes, STEPS } from '../src/music.mjs';
+import { stepsFrom, pitches, noteAtY, scaleNotes, STEPS, emptySequence, hasNotes, mergeStroke } from '../src/music.mjs';
 import { gestureName } from '../src/gestures.mjs';
 import { midiBytes } from '../src/midi.mjs';
 const diag = [
@@ -81,4 +81,18 @@ test('Mi blues menor muda a sequência do desenho e a nota registrada no MIDI', 
   assert.equal(notes[0], 64);
   assert.equal(pitches(trace, 'minorBlues', 2)[0], 62);
   assert.deepEqual([...midiBytes(notes, 96)].slice(32, 36), [0, 144, 64, 86]);
+});
+
+test('mantém somente as notas e não altera traços anteriores ao mudar a tonalidade', () => {
+  const initial = emptySequence();
+  assert.equal(hasNotes(initial), false);
+  const path = [{ x: 0, y: 1 }];
+  const first = mergeStroke(initial, path, 'minorBlues', 4);
+  const next = mergeStroke(first, [{ x: 0.5, y: 1 }], 'minorBlues', 2);
+  path[0].y = 0;
+  assert.equal(hasNotes(next), true);
+  assert.equal(next[0], 64);
+  assert.equal(next[8], 62);
+  assert.deepEqual(next.filter((note) => note !== null), [64, 62]);
+  assert.equal(initial[0], null);
 });

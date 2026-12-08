@@ -1,10 +1,8 @@
 const MIN_POINT_DISTANCE = 0.004;
 const MAX_POINTS_PER_STROKE = 1000;
-const MAX_STROKES = 100;
 
-// Owns the drawing and prevents a pointer and a hand from drawing simultaneously.
+// Only the active stroke lives here. Finishing it releases all stored points.
 export function createEditor() {
-  let strokes = [];
   let draft = [];
   let contact = null;
 
@@ -24,15 +22,11 @@ export function createEditor() {
     return true;
   }
 
-  function finish({ save = false } = {}) {
+  function finish() {
     if (!contact) return null;
     const path = draft;
     contact = null;
     draft = [];
-    if (save) {
-      strokes.push(path);
-      if (strokes.length > MAX_STROKES) strokes.shift();
-    }
     return path;
   }
 
@@ -46,12 +40,6 @@ export function createEditor() {
     },
     get draft() {
       return draft;
-    },
-    get strokes() {
-      return strokes;
-    },
-    replaceStrokes: (paths) => {
-      strokes = paths;
     },
   };
 }

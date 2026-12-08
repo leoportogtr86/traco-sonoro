@@ -1,4 +1,4 @@
-import { STEPS, stepsFrom } from './music.mjs';
+import { STEPS } from './music.mjs';
 
 function line(ctx, x1, y1, x2, y2, color) {
   ctx.strokeStyle = color;
@@ -43,7 +43,7 @@ function drawTrace(ctx, path, color, width, height) {
 
 export function createCanvasRenderer(canvas) {
   const ctx = canvas.getContext('2d');
-  return function render({ strokes, draft, mode, playStep, hand }) {
+  return function render({ draft, mode, playStep, hand }) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -65,13 +65,6 @@ export function createCanvasRenderer(canvas) {
       ctx.fillStyle = '#2449b8';
       ctx.fillRect(playStep * stepWidth, 0, 2, height);
     }
-    stepsFrom(strokes).forEach((y, index) => {
-      if (y === null) return;
-      ctx.fillStyle = index === playStep ? '#193b9f' : '#728cce';
-      const row = Math.max(4, Math.min(height - 4, y * height));
-      ctx.fillRect((index + 0.14) * stepWidth, row - 2, 0.72 * stepWidth, 4);
-    });
-    for (const path of strokes) drawTrace(ctx, path, '#3158c5', width, height);
     drawTrace(ctx, draft, mode === 'melody' ? '#193b9f' : '#7b4924', width, height);
 
     if (hand) {

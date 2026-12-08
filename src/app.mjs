@@ -1,13 +1,13 @@
 import { createAudioEngine } from './audio-engine.mjs';
 import { createCamera } from './camera.mjs';
-import { createCanvasRenderer } from './canvas-renderer.mjs';
+import { createCanvasRenderer } from './canvas-renderer.mjs?v=2';
 import { demoStrokes } from './demo.mjs';
-import { createEditor } from './editor.mjs';
+import { createEditor } from './editor.mjs?v=2';
 import { gestureName } from './gestures.mjs';
 import { noteName } from './live-audio.mjs';
 import { downloadMidi } from './midi-download.mjs';
-import { pitches } from './music.mjs';
-import { createPlayer } from './player.mjs';
+import { emptySequence, hasNotes, mergeStroke, pitches } from './music.mjs?v=2';
+import { createPlayer } from './player.mjs?v=2';
 import { bindPointerInput } from './pointer-input.mjs';
 import { createUI } from './ui.mjs';
 
@@ -21,10 +21,11 @@ let loop = false;
 let hand = null;
 let lastLiveNote = null;
 let playStep = -1;
+let notes = emptySequence();
 
 function repaint() {
-  render({ strokes: editor.strokes, draft: editor.draft, mode, playStep, hand });
-  ui.showTip(!editor.strokes.length && !editor.draft.length && camera.phase === 'off');
+  render({ draft: editor.draft, mode, playStep, hand });
+  ui.showTip(!editor.draft.length && playStep < 0 && camera.phase === 'off');
 }
 
 async function unlockSound() {
@@ -65,12 +66,15 @@ function moveStroke(point) {
 }
 
 function finishStroke(cancel = false) {
-  const path = editor.finish({ save: !cancel && mode === 'melody' });
+  const path = editor.finish();
   if (!path) return;
   releaseLive();
   if (!cancel) {
-    if (mode === 'melody') ui.say('Traço gravado. Use Tocar para repetir no ritmo do BPM.');
-    else runGesture(gestureName(path));
+    if (mode === 'melody') {
+      const { scale, root } = ui.readSettings();
+      notes = mergeStroke(notes, path, scale, root);
+      ui.say('Rastro apagado. Use Tocar para ouvir as notas.');
+    } else runGesture(gestureName(path));
   }
   repaint();
 }
@@ -112,7 +116,7 @@ const player = createPlayer({
       return audio.time;
     },
   },
-  readSequence: () => ({ ...ui.readSettings(), strokes: editor.strokes, loop }),
+  readSequence: () => ({ ...ui.readSettings(), notes, loop }),
   onPlaying(playing) {
     ui.showPlaying(playing);
     if (playing) ui.say('Tocando a sequência de dois compassos.');
@@ -222,31 +226,32 @@ ui.bind({
   play: () => (player.playing ? player.stop() : player.play()),
   clear() {
     finishStroke(true);
-    editor.replaceStrokes([]);
+    notes = emptySequence();
     player.stop();
     ui.say('Partitura limpa. Desenhe uma nova melodia.');
   },
   demo() {
     setMode('melody');
     player.stop();
-    editor.replaceStrokes(demoStrokes());
+    const { scale, root } = ui.readSettings();
+    notes = pitches(demoStrokes(), scale, root);
     repaint();
     player.play();
   },
   midi() {
-    if (!editor.strokes.length) {
+    if (!hasNotes(notes)) {
       ui.say('Desenhe ou abra a demo antes de baixar o MIDI.');
       return;
     }
-    const { scale, root, bpm } = ui.readSettings();
-    downloadMidi(pitches(editor.strokes, scale, root), bpm);
+    const { bpm } = ui.readSettings();
+    downloadMidi(notes, bpm);
     ui.say('MIDI exportado. Importe-o na sua DAW.');
   },
 });
 
 new ResizeObserver(repaint).observe(ui.stage);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && editor.contact) finishStroke();
+  if (document.hidden && editor.contact) finishStroke(true);
 });
 window.addEventListener('pagehide', () => {
   releaseLive();

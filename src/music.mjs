@@ -71,3 +71,16 @@ export function pitches(strokes, scale, root) {
     height === null ? null : quantizeHeight(height, notes),
   );
 }
+
+export function emptySequence() {
+  return Array(STEPS).fill(null);
+}
+
+export function hasNotes(sequence) {
+  return sequence.some((note) => note !== null);
+}
+
+// Store only MIDI pitches. The path and intermediate coordinates are discarded.
+export function mergeStroke(sequence, path, scale, root) {
+  return pitches([path], scale, root).map((note, index) => note ?? sequence[index]);
+}
