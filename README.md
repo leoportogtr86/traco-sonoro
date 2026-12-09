@@ -13,6 +13,10 @@ Instrumento web que transforma gestos em música em tempo real. No modo **Som ao
 
 A câmera é opcional. O app não pede microfone, não grava nem envia as imagens e não exige conta. Ao ativar a câmera, o navegador baixa o runtime do MediaPipe e o modelo de detecção de mão a partir dos CDNs indicados no código. A detecção roda no aparelho. Em produção, câmera requer HTTPS e permissão; use Safari ou Chrome diretamente se seu navegador embutido não oferecer acesso à câmera.
 
+## Se não ouvir som
+
+Clique em **Testar som**. O app toca uma nota curta e mede o sinal gerado antes de ele chegar ao sistema. Se houver sinal no app mas você não ouvir a nota, verifique se a aba está silenciada e se o navegador usa a saída correta no Mixer de volume. Se o navegador não liberar o áudio, abra o site em uma aba normal e clique de novo. No celular, pode ser necessário tocar primeiro em **Ativar som** antes de arrastar no quadro.
+
 ## Desenvolvimento
 
 ```bash

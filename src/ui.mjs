@@ -12,6 +12,7 @@ export function createUI(document) {
     [
       'camera',
       'demo',
+      'soundTest',
       'live',
       'play',
       'loop',
@@ -47,6 +48,7 @@ export function createUI(document) {
   function showLive(enabled, unlocked) {
     pressed(controls.live, enabled);
     if (unlocked) controls.live.dataset.ready = 'true';
+    else delete controls.live.dataset.ready;
     byId('live-label').textContent = !enabled
       ? 'Som desligado'
       : unlocked

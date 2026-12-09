@@ -1,4 +1,4 @@
-import { createAudioEngine } from './audio-engine.mjs';
+import { createAudioEngine } from './audio-engine.mjs?v=3';
 import { createCamera } from './camera.mjs';
 import { createCanvasRenderer } from './canvas-renderer.mjs?v=2';
 import { demoStrokes } from './demo.mjs';
@@ -9,11 +9,13 @@ import { downloadMidi } from './midi-download.mjs';
 import { emptySequence, hasNotes, mergeStroke, pitches } from './music.mjs?v=2';
 import { createPlayer } from './player.mjs?v=2';
 import { bindPointerInput } from './pointer-input.mjs';
-import { createUI } from './ui.mjs';
+import { createUI } from './ui.mjs?v=3';
 
 const ui = createUI(document);
 const editor = createEditor();
-const audio = createAudioEngine();
+const audio = createAudioEngine({
+  onStateChange: (running) => ui.showLive(liveEnabled, running),
+});
 const render = createCanvasRenderer(ui.canvas);
 let mode = 'melody';
 let liveEnabled = true;
@@ -22,6 +24,7 @@ let hand = null;
 let lastLiveNote = null;
 let playStep = -1;
 let notes = emptySequence();
+const audioHelp = 'O navegador não liberou o áudio. Clique em Testar som; se estiver numa prévia, abra o site em uma aba.';
 
 function repaint() {
   render({ draft: editor.draft, mode, playStep, hand });
@@ -29,8 +32,11 @@ function repaint() {
 }
 
 async function unlockSound() {
-  await audio.unlock();
-  ui.showLive(liveEnabled, audio.running);
+  try {
+    await audio.unlock();
+  } finally {
+    ui.showLive(liveEnabled, audio.running);
+  }
 }
 
 function shouldPlayLive() {
@@ -129,7 +135,7 @@ const player = createPlayer({
     ui.say(
       reason === 'empty'
         ? 'Desenhe um traço ou abra a demo primeiro.'
-        : 'Não consegui iniciar o som neste navegador.',
+        : audioHelp,
     );
   },
 });
@@ -199,7 +205,9 @@ ui.bind({
       ui.say('Câmera desligada. Você pode desenhar com toque ou mouse.');
     } else {
       // Start audio on the click, before waiting for camera permission.
-      if (liveEnabled) unlockSound().catch(() => {});
+      if (liveEnabled) unlockSound().catch(() => {
+        if (camera.phase === 'active') ui.say(audioHelp);
+      });
       camera.start();
     }
   },
@@ -217,7 +225,23 @@ ui.bind({
       ui.say('Som ao vivo ligado. Desenhe para ouvir as notas enquanto se move.');
       playPoint(editor.draft.at(-1));
     } catch {
-      ui.say('Não consegui liberar o áudio. Tente tocar na tela de novo.');
+      ui.say(audioHelp);
+    }
+  },
+  async soundTest(event) {
+    const button = event.currentTarget;
+    button.disabled = true;
+    player.stop();
+    try {
+      const signal = await audio.testOutput();
+      ui.say(signal
+        ? 'O app gerou sinal. Se não ouviu a nota, confira se a aba está silenciada e a saída no Mixer de volume.'
+        : 'Não detectei sinal. Recarregue a aba e tente Testar som novamente.');
+    } catch {
+      ui.say(audioHelp);
+    } finally {
+      button.disabled = false;
+      ui.showLive(liveEnabled, audio.running);
     }
   },
   loop: toggleLoop,
